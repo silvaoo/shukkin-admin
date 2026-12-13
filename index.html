@@ -143,9 +143,75 @@ button:disabled{opacity:.45}
 .hist-item pre{white-space:pre-wrap;font-family:inherit;margin:6px 0 0}
 .hist-item .again{margin-top:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#7dd3fc;
   background:#12262e;border:1px solid #2b5566;border-radius:8px;cursor:pointer}
+
+/* ===== お試し（2026-12-13）：アプリでの見え方を、この画面の中だけで試す ===== */
+.pv-box{margin-top:6px;padding:14px 12px;border-radius:14px;background:#0b0f1e;border:1px solid #2b3350}
+/* アプリのピンクの帯（アプリと同じ形・同じ動き） */
+.pv-banner{position:relative;width:100%;padding:13px 40px 13px 14px;border:none;border-radius:14px;cursor:pointer;text-align:center;
+  background:linear-gradient(135deg,#bf00ff,#ff0080);color:#fff;font-size:14px;font-weight:800;letter-spacing:.5px;font-family:inherit;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);transform-origin:center;
+  animation:pv-pulse-strong .7s ease-in-out 4, pv-pulse-soft 2.4s ease-in-out 2.8s infinite}
+.pv-banner .x{position:absolute;top:50%;right:8px;transform:translateY(-50%);width:26px;height:26px;line-height:24px;
+  border:1px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(0,0,0,.18);font-size:15px}
+.pv-banner.burst{animation:pv-burst .5s ease-out forwards;pointer-events:none}
+@keyframes pv-pulse-strong{0%{transform:scale(1) translateX(0)}15%{transform:scale(1.04) translateX(-1.5px)}30%{transform:scale(.99) translateX(1.5px)}
+  45%{transform:scale(1.05) translateX(-1px)}60%{transform:scale(1) translateX(1px)}100%{transform:scale(1) translateX(0)}}
+@keyframes pv-pulse-soft{0%,100%{transform:scale(1)}50%{transform:scale(1.02)}}
+@keyframes pv-burst{0%{transform:scale(1);opacity:1}25%{transform:scale(1.12) rotate(-.5deg);opacity:1}
+  45%{transform:scale(1.4);opacity:.95;filter:brightness(1.5)}100%{transform:scale(.2);opacity:0;filter:brightness(2)}}
+.pv-smoke{position:fixed;z-index:9998;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(220,220,230,.95),rgba(185,185,195,.4) 55%,transparent 72%);animation:pv-smoke-rise 1s ease-out forwards}
+@keyframes pv-smoke-rise{0%{transform:translate(0,0) scale(.35);opacity:.9}100%{transform:translate(var(--sx),var(--sy)) scale(2.6);opacity:0}}
+.pv-again{display:block;width:100%;margin-top:10px;padding:10px;border-radius:10px;border:1px dashed #2b5566;background:transparent;color:#7dd3fc;font-weight:700;font-size:13px;cursor:pointer}
+/* アプリの「お知らせの中身」（真っ黒に画像を縦に並べる） */
+.pv-modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#000;z-index:10000;padding:12px;box-sizing:border-box;flex-direction:column}
+.pv-modal.on{display:flex}
+.pv-modal .x{position:fixed;top:calc(8px + env(safe-area-inset-top));right:10px;z-index:10010;width:44px;height:44px;border:none;border-radius:22px;
+  background:rgba(255,255,255,.92);color:#111;font-size:20px;font-weight:bold;cursor:pointer}
+.pv-modal .imgs{flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch}
+.pv-modal .imgs img{display:block;width:100%;height:auto;margin:0 0 12px;border-radius:10px;background:rgba(255,255,255,.05)}
+.pv-modal .zoom{text-align:center;color:#eee;font-size:13px;margin-top:10px}
+.pv-modal .close{display:block;margin:10px auto 0;padding:10px 24px;font-size:15px;font-weight:700;border:0;border-radius:22px;background:#fff;color:#333;cursor:pointer}
+.pv-modal .err{color:#fff;font-size:14px;line-height:1.9;text-align:center;padding:40px 16px}
+.pv-modal .tag{position:fixed;top:calc(14px + env(safe-area-inset-top));left:12px;z-index:10010;padding:6px 10px;border-radius:8px;
+  background:#facc15;color:#111;font-size:12px;font-weight:800}
+/* 届いた通知（スマホの通知のだいたいの形） */
+.pv-lock{padding:18px 12px 16px;border-radius:16px;background:linear-gradient(180deg,#1e2440,#2c3560);text-align:center}
+.pv-lock .clock{font-size:46px;font-weight:800;color:#fff;line-height:1}
+.pv-lock .date{font-size:13px;color:#dfe3f2;margin:4px 0 12px}
+.pv-noti{display:flex;gap:10px;text-align:left;padding:11px 12px;border-radius:16px;background:rgba(245,246,250,.96);color:#14182a;cursor:pointer;
+  box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.pv-noti img{width:38px;height:38px;border-radius:9px;flex:none}
+.pv-noti .nm{font-size:12px;color:#5a5f6e;display:flex;justify-content:space-between;background:none;border:none;padding:0;margin:0}
+.pv-noti .t{font-size:14px;font-weight:800;margin-top:1px;word-break:break-all}
+.pv-noti .b{font-size:13px;color:#30354a;margin-top:2px;white-space:pre-wrap;word-break:break-all;
+  display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.pv-lock .hint2{margin-top:10px;font-size:12px;color:#ffd678;font-weight:700}
+/* 年賀状（アプリと同じ出し方） */
+.pv-ny{position:fixed;top:0;left:0;right:0;bottom:0;z-index:10001;display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(10,14,30,.84);opacity:0;transition:opacity .3s}
+.pv-ny.on{opacity:1}
+.pv-ny .in{width:100%;max-width:440px;text-align:center}
+.pv-ny img{display:block;width:100%;max-height:78vh;object-fit:contain;margin:0 auto;border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.5);
+  transform:scale(.92);transition:transform .4s}
+.pv-ny.on img{transform:scale(1)}
+.pv-ny button{margin-top:14px;padding:12px 22px;border:none;border-radius:999px;background:#c8102e;color:#fff;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer}
+/* タップした時に出す画像の選び方 */
+.tapsel{display:flex;gap:6px}
+.tapsel button{flex:1;padding:11px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card2);color:#e8e8e8;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
+.tapsel button.on{border-color:#22d3ee;background:#0e3a44;color:#fff}
+.pv-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:10020;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.88);
+  color:#fff;font-size:14px;font-weight:700;max-width:90%;text-align:center}
 </style>
 </head>
 <body>
+<div class="pv-modal" id="pvModal" onclick="pvModalClose()">
+  <span class="tag">お試し（みんなには出ていません）</span>
+  <button class="x" onclick="pvModalClose()" aria-label="閉じる">✕</button>
+  <div class="imgs" id="pvImgs" onclick="event.stopPropagation()"></div>
+  <div class="zoom">🔍 指を広げると拡大できます</div>
+  <button class="close" onclick="pvModalClose()">×&nbsp;とじる</button>
+</div>
 <div class="wrap">
 <h1>📢 お知らせ送信</h1>
 
@@ -211,6 +277,17 @@ button:disabled{opacity:.45}
       <div class="hint">この日の終わりまで出して、次の日から自動で消えます。空ならずっと出ます。</div>
     </div>
 
+    <!-- お試し：アプリでの見え方（2026-12-13） -->
+    <div class="row">
+      <label>👀 お試し（アプリでの見え方）</label>
+      <div class="pv-box">
+        <button class="pv-banner" id="pvBanner" onclick="pvBannerTap()">📢 お知らせがあります！ ▸ タップして見る<span class="x">×</span></button>
+        <button class="pv-again hide" id="pvAgain" onclick="pvBannerReset()">↻ もう一度ためす</button>
+      </div>
+      <div class="hint">帯をタップすると、アプリと同じように破裂して画像が出ます。ここで試すだけなので、みんなには何も出ません。<br>
+        上の「画像を足す」にリンクを貼っていればその画像で、空ならいま出ている画像で試します。</div>
+    </div>
+
     <button class="main banner" onclick="addNews()">この画像を足す</button>
     <button class="main clear" onclick="clearNews()">バナーを消す（全部から取り下げ）</button>
     <div id="newsLog" class="hint"></div>
@@ -230,6 +307,37 @@ button:disabled{opacity:.45}
       <div class="hint">改行できます。長すぎると端末側で省略されます</div>
       <div class="quick" id="quickBodies"></div>
       <button class="addtpl" onclick="addBodyTpl()">＋ 今の本文を定型文に登録</button>
+    </div>
+
+    <!-- タップした時に出す画像（2026-12-13） -->
+    <div class="row">
+      <label>タップした時に出す画像（省略可）</label>
+      <div class="tapsel" id="tapSel">
+        <button class="on" onclick="setTap('')">なし</button>
+        <button onclick="setTap('ny')">🎍 年賀状</button>
+        <button onclick="setTap('img')">🖼 ドライブの画像</button>
+      </div>
+      <input type="text" id="tapUrl" class="hide" style="margin-top:8px" placeholder="ドライブの画像のリンクを貼り付け" oninput="pvNotiPaint()">
+      <div class="hint">届いた通知をタップすると、アプリが開いてこの画像が出ます。「なし」は今までどおりアプリが開くだけ。<br>
+        ドライブの画像は、共有を「リンクを知っている全員」にしておいてください。</div>
+    </div>
+
+    <div class="row">
+      <label>👀 お試し（届いた通知の見え方）</label>
+      <div class="pv-lock">
+        <div class="clock" id="pvClock">0:00</div>
+        <div class="date" id="pvDate"></div>
+        <div class="pv-noti" onclick="pvNotiTap()">
+          <img src="https://silvaoo.github.io/shukkin-search/icons/icon-192.png" alt="">
+          <div style="flex:1;min-width:0">
+            <div class="nm"><span>出退勤検索くん</span><span>今</span></div>
+            <div class="t" id="pvNotiT">タイトル</div>
+            <div class="b" id="pvNotiB">本文</div>
+          </div>
+        </div>
+        <div class="hint2">↑ タップすると、アプリでどう出るか見られます</div>
+      </div>
+      <div class="hint">通知の形はだいたいです（機種で変わります）。ここで試すだけなので、誰にも届きません。</div>
     </div>
 
     <div class="row">
@@ -350,7 +458,7 @@ function renderQuickTitles(){
     return '<button onclick="setTitle(' + i + ')">' + t + '</button>';
   }).join('');
 }
-function setTitle(i){ document.getElementById('title').value = QUICK_TITLES[i]; }
+function setTitle(i){ document.getElementById('title').value = QUICK_TITLES[i]; pvNotiPaint(); }
 
 /* ==== アプリのお知らせバナー（news.json）の編集 ====
    5つのアプリは共通で news.json を読んでいる。
@@ -544,11 +652,14 @@ async function run(reallySend){
   if(!title){ say('タイトルを入れてください'); return; }
   if(!body){  say('本文を入れてください');     return; }
   if(picked.size === 0){ say('送るダイヤを選んでください'); return; }
+  const link = tapLink();
+  if(link === null){ say('タップした時に出す画像のリンクを読み取れませんでした。ドライブの「リンクをコピー」を貼ってください'); return; }
 
   if(reallySend){
     const names = APPS.filter(function(a){ return picked.has(a.code); })
                       .map(function(a){ return a.name; }).join('、');
-    if(!confirm('本当に送りますか？\n\n送り先: ' + names + '\n\n' + title + '\n' + body)) return;
+    if(!confirm('本当に送りますか？\n\n送り先: ' + names + '\n\n' + title + '\n' + body
+                + '\n\nタップすると: ' + tapWord())) return;
   }
 
   busy(true);
@@ -573,6 +684,7 @@ async function run(reallySend){
             body: body,
             apps: 'all',                                  // 下の欄が優先される
             apps_custom: Array.from(picked).join(' '),
+            link: link,                                   // タップした時にアプリで出すもの（空なら今までどおり）
             confirm: reallySend ? 'true' : 'false'
           }
         })
@@ -597,7 +709,8 @@ async function run(reallySend){
       const m = String(out).match(/送信 \d+ 件 \/ 失敗 \d+ 件/);
       const names = APPS.filter(function(a){ return picked.has(a.code); }).map(function(a){ return a.name; });
       await addHistory({ at: new Date().toISOString(), title: title, body: body,
-                         apps: names, result: m ? m[0] : '結果は読み取れませんでした' });
+                         apps: names, result: m ? m[0] : '結果は読み取れませんでした',
+                         tap: tapWord() });
     }
 
   }catch(e){
@@ -755,6 +868,7 @@ function setBody(text){
     if(!confirm('いま書いてある本文を、定型文に置き換えますか？')) return;
   }
   el.value = text;
+  pvNotiPaint();
 }
 function addBodyTpl(){
   const v = document.getElementById('body').value.trim();
@@ -811,6 +925,7 @@ function reuseHistory(i){
   const h = HIST[i]; if(!h) return;
   document.getElementById('title').value = h.title || '';
   document.getElementById('body').value  = h.body  || '';
+  pvNotiPaint();
   say('過去の内容を入れました。送り先を選んで、まず「① 確認する」を押してください。');
   document.getElementById('title').scrollIntoView({ behavior:'smooth', block:'center' });
 }
@@ -843,6 +958,171 @@ async function addHistory(entry){
     HIST = items; renderHistory(); histSay('');
   }catch(e){ histSay('履歴に残せませんでした（通信）。送信そのものは済んでいます'); }
 }
+
+/* =========================================================
+   お試し（2026-12-13 つとむーんTさんより「どんな感じに画像が出るのか、お試しタップできるようにしたい」）
+   ・アプリのピンクの帯：タップ → 破裂 → 真っ黒の画面に画像（アプリと同じ）
+   ・届いた通知：タップ → 年賀状／ドライブの画像／何も出ない（アプリと同じ）
+   この画面の中で見せるだけ。news.json も通知も触らない
+   ========================================================= */
+const NY_IMG = 'https://silvaoo.github.io/shukkin-search/images/newyear-2027.jpg';
+let TAP = '';   // '' なし／'ny' 年賀状／'img' ドライブの画像
+
+function setTap(v){
+  TAP = v;
+  const bs = document.querySelectorAll('#tapSel button');
+  ['', 'ny', 'img'].forEach(function(k, i){ bs[i].classList.toggle('on', k === v); });
+  document.getElementById('tapUrl').classList.toggle('hide', v !== 'img');
+  pvNotiPaint();
+}
+/* 送る時の印。null はリンクが読めない */
+function tapLink(){
+  if(TAP === 'ny') return '?ny=2027';
+  if(TAP === 'img'){ const id = extractDriveId(document.getElementById('tapUrl').value); return id ? '?img=' + id : null; }
+  return '';
+}
+function tapWord(){ return TAP === 'ny' ? '年賀状が出る' : TAP === 'img' ? 'ドライブの画像が出る' : 'アプリが開くだけ'; }
+
+/* ドライブの画像（アプリと同じ読み方。lh3 → 直接ひらく の順に試す） */
+function pvImgTag(id, i){
+  const primary = 'https://drive.google.com/thumbnail?id=' + id + '&sz=w1600';
+  const backup  = 'https://lh3.googleusercontent.com/d/' + id + '=w1600';
+  const open    = 'https://drive.google.com/file/d/' + id + '/view';
+  return '<img src="' + primary + '" alt="お知らせ' + (i + 1) + '" referrerpolicy="no-referrer"'
+    + ' onerror="pvImgFail(this,\'' + backup + '\',\'' + open + '\')">';
+}
+function pvImgFail(el, backup, open){
+  if(!el._retried){ el._retried = 1; el.src = backup; return; }
+  el.style.display = 'none';
+  const w = document.getElementById('pvImgs');
+  if(w && !w.querySelector('.err')){
+    w.insertAdjacentHTML('beforeend', '<div class="err">画像を読み込めませんでした。<br>'
+      + 'ドライブの共有が「リンクを知っている全員」になっているか確かめてください。<br><br>'
+      + '<a href="' + open + '" target="_blank" rel="noopener" style="color:#7dd3fc">ドライブで直接ひらく</a></div>');
+  }
+}
+function pvModalOpen(ids){
+  document.getElementById('pvImgs').innerHTML = ids.length
+    ? ids.map(pvImgTag).join('')
+    : '<div class="err">試す画像がありません。<br>上の「画像を足す」にドライブのリンクを貼ってください。</div>';
+  document.getElementById('pvModal').classList.add('on');
+}
+function pvModalClose(){ document.getElementById('pvModal').classList.remove('on'); }
+
+/* --- アプリのピンクの帯 --- */
+function pvBannerIds(){
+  const id = extractDriveId(document.getElementById('newsUrl').value);
+  if(id) return [id];
+  const today = ymd(new Date());
+  return ((NEWS_DATA && NEWS_DATA.items) || [])
+    .filter(function(x){ return x && x.fileId && (!x.until || x.until >= today); })
+    .map(function(x){ return x.fileId; });
+}
+function pvBannerTap(){
+  const b = document.getElementById('pvBanner');
+  if(!b || b._bursting) return;
+  b._bursting = true;
+  try{ pvBurst(b); }catch(e){}
+  setTimeout(function(){
+    b.style.display = 'none'; b._bursting = false;
+    document.getElementById('pvAgain').classList.remove('hide');
+    pvModalOpen(pvBannerIds());
+  }, 900);
+}
+function pvBannerReset(){
+  const b = document.getElementById('pvBanner');
+  b.classList.remove('burst'); b.style.display = '';
+  document.getElementById('pvAgain').classList.add('hide');
+}
+/* 破裂と煙（アプリと同じ） */
+let _pvAc = null;
+function pvAudio(){
+  try{
+    if(!_pvAc) _pvAc = new (window.AudioContext || window.webkitAudioContext)();
+    if(_pvAc.state === 'suspended') _pvAc.resume();
+    return _pvAc;
+  }catch(e){ return null; }
+}
+function pvHiss(){
+  const ctx = pvAudio(); if(!ctx) return;
+  const dur = 0.6, buf = ctx.createBuffer(1, ctx.sampleRate * dur, ctx.sampleRate), d = buf.getChannelData(0);
+  for(let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+  const src = ctx.createBufferSource(); src.buffer = buf;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+  bp.frequency.setValueAtTime(1800, ctx.currentTime); bp.frequency.exponentialRampToValueAtTime(600, ctx.currentTime + dur); bp.Q.value = 0.7;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0.0001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.35, ctx.currentTime + 0.04);
+  g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+  src.connect(bp); bp.connect(g); g.connect(ctx.destination); src.start(); src.stop(ctx.currentTime + dur);
+}
+function pvBeep(freq, ms, delay){
+  const ctx = pvAudio(); if(!ctx) return;
+  const t0 = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  g.gain.setValueAtTime(0.16, t0); g.gain.exponentialRampToValueAtTime(0.001, t0 + ms / 1000);
+  o.connect(g); g.connect(ctx.destination); o.start(t0); o.stop(t0 + ms / 1000);
+}
+function pvBurst(b){
+  try{ pvHiss(); pvBeep(520, 90, 0.02); pvBeep(260, 160, 0.1); }catch(e){}
+  if(navigator.vibrate) navigator.vibrate([20, 30, 50, 30, 80]);
+  const r = b.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  b.classList.add('burst');
+  for(let i = 0; i < 28; i++){
+    const s = document.createElement('div'); s.className = 'pv-smoke';
+    const size = 30 + Math.random() * 46;
+    s.style.width = size + 'px'; s.style.height = size + 'px';
+    const ox = (Math.random() - 0.5) * r.width * 0.7;
+    s.style.left = (cx + ox - size / 2) + 'px'; s.style.top = (cy - size / 2) + 'px';
+    const ang = (Math.PI * 2 * i / 28) + (Math.random() - 0.5) * 0.6, dist = 90 + Math.random() * 140;
+    s.style.setProperty('--sx', (Math.cos(ang) * dist).toFixed(0) + 'px');
+    s.style.setProperty('--sy', (Math.sin(ang) * dist - 40).toFixed(0) + 'px');
+    s.style.animationDuration = (0.9 + Math.random() * 0.4).toFixed(2) + 's';
+    document.body.appendChild(s);
+    setTimeout(function(){ s.remove(); }, 1400);
+  }
+}
+
+/* --- 届いた通知 --- */
+function pvNotiPaint(){
+  const t = document.getElementById('title').value.trim() || 'タイトル';
+  const b = document.getElementById('body').value.trim() || '本文';
+  document.getElementById('pvNotiT').textContent = t;
+  document.getElementById('pvNotiB').textContent = b;
+  const d = new Date(), WD = ['日','月','火','水','木','金','土'];
+  document.getElementById('pvClock').textContent = d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0');
+  document.getElementById('pvDate').textContent = (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）';
+}
+function pvToast(m){
+  const t = document.createElement('div'); t.className = 'pv-toast'; t.textContent = m;
+  document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 2600);
+}
+function pvNotiTap(){
+  if(TAP === 'ny'){                                    // 年賀状（アプリと同じ出し方）
+    if(document.getElementById('pvNy')) return;
+    const d = document.createElement('div'); d.id = 'pvNy'; d.className = 'pv-ny';
+    d.innerHTML = '<div class="in"><img src="' + NY_IMG + '" alt="あけましておめでとうございます 2027">'
+      + '<button onclick="pvNyClose()">🎍 今年もよろしく！（閉じる）</button></div>';
+    d.addEventListener('click', function(e){ if(e.target === d) pvNyClose(); });
+    document.body.appendChild(d);
+    requestAnimationFrame(function(){ d.classList.add('on'); });
+    return;
+  }
+  if(TAP === 'img'){
+    const id = extractDriveId(document.getElementById('tapUrl').value);
+    if(!id){ pvToast('ドライブの画像のリンクを貼ってください'); return; }
+    pvModalOpen([id]); return;
+  }
+  pvToast('アプリが開くだけです（画像は出ません）');
+}
+function pvNyClose(){
+  const d = document.getElementById('pvNy'); if(!d) return;
+  d.classList.remove('on'); setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); }, 320);
+}
+// タイトル・本文を打つと、お試しの通知もすぐ変わる
+['title', 'body'].forEach(function(k){
+  const e = document.getElementById(k); if(e) e.addEventListener('input', pvNotiPaint);
+});
+pvNotiPaint();
 
 showProperScreen();
 </script>
