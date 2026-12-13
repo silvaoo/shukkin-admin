@@ -973,8 +973,18 @@ async function addHistory(entry){
 const NY_IMG = 'https://silvaoo.github.io/shukkin-search/images/newyear-2027.jpg';
 let TAP = '';   // '' なし／'ny' 年賀状／'img' ドライブの画像
 
+/* 年賀状の文（B案。2026-12-13 つとむーんTさんが決めた文） */
+const NY_TITLE = '🎍 2027年 あけましておめでとう！';
+const NY_BODY  = '去年も使ってくれてありがとう。今年も出退勤検索くんをよろしく！健康第一・安全運転でいきましょう🚌（タップで年賀状）';
 function setTap(v){
   TAP = v;
+  /* 「🎍 年賀状」を押した時、タイトル・本文が空なら年賀状の文を入れる（書いてあれば上書きしない）。
+     タイトルと本文が無いと「① まず確認する」が押せないため（2026-12-14 つとむーんTさんより） */
+  if(v === 'ny'){
+    const t = document.getElementById('title'), b = document.getElementById('body');
+    if(t && !t.value.trim()) t.value = NY_TITLE;
+    if(b && !b.value.trim()) b.value = NY_BODY;
+  }
   const bs = document.querySelectorAll('#tapSel button');
   ['', 'ny', 'img'].forEach(function(k, i){ bs[i].classList.toggle('on', k === v); });
   document.getElementById('tapUrl').classList.toggle('hide', v !== 'img');
