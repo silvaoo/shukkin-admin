@@ -9,17 +9,17 @@
 <link rel="apple-touch-icon" href="./icon-180.png">
 <!-- ホーム画面から開いたときに、ブラウザの検索窓を出さないための設定 -->
 <link rel="manifest" href="./manifest.webmanifest">
-<meta name="theme-color" content="#0a0a0a">
+<meta name="theme-color" content="#f6efdc">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="検">
 <style>
 :root{
-  /* 管理用ページなので、検索くん（濃紺＋水色）とはっきり違う色にする。
-     開いた瞬間に「いま何を触っているか」が分かるほうが、誤送信を防げる。 */
-  --bg:#0a0a0a; --card:#161616; --card2:#1f1f1f; --line:#3a3a3a;
-  --text:#f2f2f2; --dim:#9a9a9a; --cyan:#22d3ee;   /* 見出しなどの文字は水色（黒地に映える） */
+  /* 2026-12-21 つとむーんTさんより「背景は黒より薄いクリーム色のほうが見やすい」。
+     検索くん（濃紺）とはっきり違う色のままにして、「いま管理ページを触っている」と分かるようにする */
+  --bg:#f6efdc; --card:#fffaf0; --card2:#ffffff; --line:#dccb9f;
+  --text:#2b2110; --dim:#7a6a4f; --cyan:#0e6f86;   /* 見出しの字は濃い青緑（クリーム地で読みやすい） */
 }
 *{box-sizing:border-box}
 body{
@@ -29,15 +29,17 @@ body{
 }
 .wrap{max-width:560px;margin:0 auto}
 h1{font-size:19px;margin:4px 0 18px;color:var(--cyan)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 6px rgba(90,70,30,.08)}
 label{display:block;font-size:14px;font-weight:700;margin-bottom:6px;color:var(--cyan)}
 input[type=text],input[type=password],input[type=date],textarea{
-  width:100%; padding:14px; font-size:16px; color:var(--text);
+  display:block; width:100%; max-width:100%; padding:14px; font-size:16px; color:var(--text);
   background:var(--card2); border:1px solid var(--line); border-radius:10px;
   font-family:inherit;
 }
+/* iPhone の日付の欄は、そのままだと枠からはみ出すことがあるので、ふつうの欄と同じ形にする */
+input[type=date]{ -webkit-appearance:none; appearance:none; min-height:52px; text-align:left; }
 textarea{min-height:120px;resize:vertical}
-.hint{font-size:12px;color:#ffffff;margin-top:6px;line-height:1.7}
+.hint{font-size:12px;color:#5a4a2c;margin-top:6px;line-height:1.7}
 .row{margin-bottom:16px}
 .apps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .app{
@@ -45,59 +47,44 @@ textarea{min-height:120px;resize:vertical}
   background:var(--card2);border:2px solid var(--line);border-radius:10px;
   font-weight:700;cursor:pointer;user-select:none;
 }
-.app.on{border-color:#22d3ee;background:rgba(34,211,238,.14)}
+.app.on{border-color:var(--cyan);background:#dff1f5}
 .app .mk{font-size:18px;width:20px;text-align:center}
-.news-item .to{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;background:rgba(34,211,238,.16);color:#7de3f5;font-size:12px;font-weight:700}
-.pv-who{margin:0 0 10px;font-size:13px;font-weight:700;color:#fff}
-.pv-who select{font-size:15px;padding:6px 8px;border-radius:8px;background:var(--card2);color:#fff;border:1px solid var(--line)}
 .allbtn{
   width:100%;padding:10px;margin-top:10px;background:var(--card2);
-  color:#ffffff;border:1px solid var(--line);border-radius:8px;font-size:14px;
+  color:var(--text);border:1px solid var(--line);border-radius:8px;font-size:14px;
 }
 button.main{
   width:100%;padding:18px;font-size:17px;font-weight:800;color:#fff;
   border:none;border-radius:12px;margin-bottom:10px;cursor:pointer;
 }
-.check{background:#3f3f46}
+.check{background:#57534e}
 .send{background:#dc2626}
 /* カギを消す操作は、めったに使わないうえ押すと送れなくなる。
    誤って触らないよう、小さな文字リンクにして下のほうへ置く。 */
 .danger-link{
   display:block;width:100%;margin-top:22px;padding:8px;
-  background:none;border:none;color:#6b6b6b;
+  background:none;border:none;color:#8a7a5c;
   font-size:11px;text-decoration:underline;cursor:pointer;
 }
 button:disabled{opacity:.45}
 #log{
   white-space:pre-wrap;font-size:13px;line-height:1.8;
-  color:#e8e8e8;                      /* 灰色だと読みにくいので明るくする */
-  background:#000;border:1px solid var(--line);border-radius:10px;
+  color:var(--text);
+  background:#fff;border:1px solid var(--line);border-radius:10px;
   padding:14px;min-height:80px;
 }
 .warn{
-  background:rgba(251,191,36,.12);border:1px solid rgba(251,191,36,.4);
-  border-radius:10px;padding:12px;font-size:13px;color:#fde047;margin-bottom:14px;line-height:1.8;
+  background:#fff4d6;border:1px solid #e8c25a;
+  border-radius:10px;padding:12px;font-size:13px;color:#7a5200;margin-bottom:14px;line-height:1.8;
 }
-.foot{font-size:11px;color:#ffffff;text-align:center;margin-top:18px;line-height:1.8}
+.foot{font-size:11px;color:var(--dim);text-align:center;margin-top:18px;line-height:1.8}
 /* よく使うタイトルをすぐ入れられるボタン */
 .quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .quick button{
   padding:9px 13px;font-size:13px;font-weight:700;
-  color:#7dd3fc;                      /* 背景が黒なので、明るい水色にする */
-  background:#12262e;border:1px solid #2b5566;border-radius:20px;cursor:pointer;
+  color:var(--cyan); background:#e6f4f7;border:1px solid #a7d3de;border-radius:20px;cursor:pointer;
 }
-.quick button:active{background:#1b3a47;color:#fff}
-/* お知らせバナーの編集欄 */
-.news-item{
-  display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:8px;
-  background:var(--card2);border:1px solid var(--line);border-radius:10px;
-}
-.news-item img{width:52px;height:52px;object-fit:cover;border-radius:6px;background:#000;flex-shrink:0}
-.news-item .txt{flex:1;min-width:0;font-size:13px;color:#e8e8e8;word-break:break-all}
-.news-item .del{
-  padding:8px 12px;background:#7f1d1d;color:#fff;border:none;border-radius:8px;
-  font-size:13px;font-weight:700;flex-shrink:0;
-}
+.quick button:active{background:#cfe9ef}
 .news-empty{
   padding:14px;text-align:center;font-size:14px;color:var(--dim);
   background:var(--card2);border:1px dashed var(--line);border-radius:10px;
@@ -105,47 +92,95 @@ button:disabled{opacity:.45}
 /* ドライブのフォルダを開くボタン。画像のリンクを取りに行くための入口 */
 .drive-link{
   display:flex; align-items:center; justify-content:center; gap:8px;
-  width:100%; padding:13px; margin-bottom:12px;
-  background:var(--card2); color:#7dd3fc;
-  border:1px solid #2b5566; border-radius:10px;
+  width:100%; padding:13px; margin-bottom:10px;
+  background:var(--card2); color:var(--cyan);
+  border:1px solid #a7d3de; border-radius:10px;
   font-size:14px; font-weight:700; text-decoration:none;
 }
-.drive-link:active{ background:#1b3a47; color:#fff; }
-.banner{background:#7f1d4d}
-.clear{background:#475569}
+.drive-link:active{ background:#e6f4f7; }
+.banner{background:#c2185b}
+.clear{background:#78716c}
 /* カードの中の見出し。何をする欄なのか一目で分かるようにする */
 .section-head{
-  font-size:16px;font-weight:800;color:#22d3ee;
+  font-size:16px;font-weight:800;color:var(--cyan);
   padding-bottom:10px;margin-bottom:14px;
   border-bottom:1px solid var(--line);
 }
 .hide{display:none}
 /* カギの期限が近い・切れたときの知らせ */
 .exp-warn{border-radius:10px;padding:12px;font-size:14px;font-weight:700;margin-bottom:14px;line-height:1.7}
-.exp-warn.soon{background:rgba(251,191,36,.15);border:1px solid rgba(251,191,36,.6);color:#fde047}
-.exp-warn.over{background:rgba(220,38,38,.18);border:1px solid #dc2626;color:#fca5a5}
-.foot a{color:#7dd3fc}
-/* 掲載期限の表示 */
-.news-item .until{display:inline-block;margin-top:2px;font-size:11px;font-weight:700;color:#7dd3fc}
-.news-item.expired{opacity:.5}
-.news-item.expired .until{color:#fca5a5}
+.exp-warn.soon{background:#fff4d6;border:1px solid #e8c25a;color:#7a5200}
+.exp-warn.over{background:#fde8e8;border:1px solid #dc2626;color:#991b1b}
+.foot a{color:var(--cyan)}
 /* 自分で登録した定型文。× で消せる */
 .quick .mine{display:inline-flex;align-items:center;gap:0;padding:0;overflow:hidden}
 .quick .mine span{padding:9px 6px 9px 13px}
-.quick .mine i{font-style:normal;padding:9px 11px 9px 7px;color:#fca5a5;border-left:1px solid #2b5566}
-.addtpl{margin-top:8px;padding:8px 12px;font-size:12px;font-weight:700;color:#e8e8e8;
+.quick .mine i{font-style:normal;padding:9px 11px 9px 7px;color:#b91c1c;border-left:1px solid #a7d3de}
+.addtpl{margin-top:8px;padding:8px 12px;font-size:12px;font-weight:700;color:var(--text);
   background:var(--card2);border:1px dashed var(--line);border-radius:8px;cursor:pointer}
 /* 送った履歴 */
 .hist-item{padding:10px 12px;margin-bottom:8px;background:var(--card2);border:1px solid var(--line);border-radius:10px}
 .hist-item .when{font-size:12px;color:var(--dim)}
-.hist-item .to{font-size:12px;color:#7dd3fc;font-weight:700}
+.hist-item .to{font-size:12px;color:var(--cyan);font-weight:700}
 .hist-item .ttl{font-size:14px;font-weight:800;margin-top:2px}
-.hist-item .res{font-size:12px;color:#86efac;margin-top:2px}
-.hist-item details{font-size:13px;color:#e8e8e8;margin-top:4px}
+.hist-item .res{font-size:12px;color:#15803d;margin-top:2px}
+.hist-item details{font-size:13px;color:var(--text);margin-top:4px}
 .hist-item summary{cursor:pointer;color:var(--dim);font-size:12px}
 .hist-item pre{white-space:pre-wrap;font-family:inherit;margin:6px 0 0}
-.hist-item .again{margin-top:8px;padding:6px 10px;font-size:12px;font-weight:700;color:#7dd3fc;
-  background:#12262e;border:1px solid #2b5566;border-radius:8px;cursor:pointer}
+.hist-item .again{margin-top:8px;padding:6px 10px;font-size:12px;font-weight:700;color:var(--cyan);
+  background:#e6f4f7;border:1px solid #a7d3de;border-radius:8px;cursor:pointer}
+
+/* ===== お知らせバナー（2026-12-21 作り直し） =====
+   本番（みんなのアプリに出る）とお試し（この画面だけ）を、色と札ではっきり分ける。
+   本番：白い台紙に赤い「本番」の札。お試し：灰色の点線の枠に「お試し」の札 */
+.honban{border:3px solid #c2185b;background:#fff;padding-top:0;overflow:hidden}
+.honban .tag-top{margin:0 -16px 14px;padding:9px 14px;background:#c2185b;color:#fff;font-weight:900;font-size:14px;line-height:1.5}
+.trial{border:3px dashed #9a9aa6;background:#eef0f4;padding-top:0;overflow:hidden}
+.trial .tag-top{margin:0 -16px 14px;padding:9px 14px;background:#6b7280;color:#fff;font-weight:900;font-size:14px;line-height:1.5}
+.sub-head{font-size:15px;font-weight:900;color:var(--text);margin:18px 0 8px;padding-left:8px;border-left:5px solid #c2185b}
+/* ダイヤごとの今の状態 */
+.nt{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.nt td{padding:8px 10px;border-bottom:1px solid #efe5cc;vertical-align:middle;font-size:14px}
+.nt tr:last-child td{border-bottom:none}
+.nt td.nm{font-weight:800;white-space:nowrap;width:1%}
+.nt .none{color:#b91c1c;font-weight:700}
+.nt .th{display:inline-flex;align-items:center;gap:4px;margin:2px 8px 2px 0;font-weight:800;color:#8a1240}
+.nt .th img{width:34px;height:34px;object-fit:cover;border-radius:5px;background:#eee;border:1px solid #ddd}
+/* いま出している画像 */
+.news-item{padding:12px;margin-bottom:10px;background:#fff;border:2px solid #f1c6d6;border-radius:12px}
+.news-item .top{display:flex;gap:10px;align-items:flex-start}
+.news-item .top img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:#eee;flex-shrink:0;border:1px solid #ddd}
+.news-item .txt{flex:1;min-width:0;font-size:13px;color:var(--text);word-break:break-all;line-height:1.6}
+.news-item .no{display:inline-block;padding:1px 9px;border-radius:999px;background:#c2185b;color:#fff;font-weight:900;font-size:13px}
+.news-item .until{display:inline-block;margin-top:2px;font-size:12px;font-weight:700;color:var(--cyan)}
+.news-item.expired{opacity:.55}
+.news-item.expired .until{color:#b91c1c}
+.news-item .del{padding:8px 12px;background:#fff;color:#b91c1c;border:2px solid #e8a0a0;border-radius:8px;font-size:13px;font-weight:800;flex-shrink:0;cursor:pointer}
+.news-item .dl{font-size:12px;color:var(--dim);margin:10px 0 6px;font-weight:700}
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.chip{padding:9px 4px;border-radius:9px;border:2px solid var(--line);background:#fff;color:#9a8a6a;font-weight:800;font-size:13px;text-align:center;cursor:pointer;user-select:none}
+.chip.on{border-color:#c2185b;background:#fde4ee;color:#8a1240}
+/* 新しい画像を出す */
+.step{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;margin:16px 0 8px;color:var(--text)}
+.step b{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#c2185b;color:#fff;font-size:14px}
+.urlpv{display:flex;gap:10px;align-items:center;margin-top:8px;padding:8px;background:#fff;border:1px dashed var(--line);border-radius:10px;font-size:13px}
+.urlpv img{width:84px;height:84px;object-fit:cover;border-radius:8px;background:#eee;flex-shrink:0}
+.urlpv.warn2{border-color:#e8c25a;background:#fff8e6}
+.allchip{width:100%;margin-bottom:8px;padding:11px;border-radius:10px;border:2px solid var(--line);background:#fff;font-weight:900;font-size:14px;color:var(--text);cursor:pointer}
+.allchip.on{border-color:#c2185b;background:#fde4ee;color:#8a1240}
+.picked{margin-top:8px;font-size:14px;font-weight:800;color:#8a1240}
+.picked.none{color:#b91c1c}
+.dangerbtn{display:block;width:100%;margin-top:16px;padding:10px;background:#fff;color:#8a7a5c;border:1px dashed #c9b88f;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer}
+#newsLog{font-size:14px;font-weight:800;color:#8a1240;min-height:1em}
+/* お試しの「見るダイヤ」 */
+.pv-who{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:0 0 12px}
+.pv-who button{padding:9px 4px;border-radius:9px;border:2px solid #c9ccd6;background:#fff;color:#4b5563;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit}
+.pv-who button.on{border-color:#374151;background:#374151;color:#fff}
+.pv-what{margin:0 0 10px;font-size:13px;font-weight:700;color:#374151}
+.pv-again.hide{display:none}
+/* 一斉通知の中のお試し（届いた通知の見え方）も、灰色の点線で本番と分ける */
+.trial-in{margin-top:4px;padding:0 12px 12px;border:3px dashed #9a9aa6;border-radius:12px;background:#eef0f4;overflow:hidden}
+.trial-in .tag-top{margin:0 -12px 12px;padding:7px 12px;background:#6b7280;color:#fff;font-weight:900;font-size:13px}
 
 /* ===== お試し（2026-12-13）：アプリでの見え方を、この画面の中だけで試す ===== */
 .pv-box{margin-top:6px;padding:14px 12px;border-radius:14px;background:#0b0f1e;border:1px solid #2b3350}
@@ -201,8 +236,8 @@ button:disabled{opacity:.45}
 .pv-ny button{margin-top:14px;padding:12px 22px;border:none;border-radius:999px;background:#c8102e;color:#fff;font-weight:900;font-size:16px;font-family:inherit;cursor:pointer}
 /* タップした時に出す画像の選び方 */
 .tapsel{display:flex;gap:6px}
-.tapsel button{flex:1;padding:11px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card2);color:#e8e8e8;font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
-.tapsel button.on{border-color:#22d3ee;background:#0e3a44;color:#fff}
+.tapsel button{flex:1;padding:11px 4px;border-radius:10px;border:2px solid var(--line);background:var(--card2);color:var(--text);font-weight:800;font-size:13px;font-family:inherit;cursor:pointer}
+.tapsel button.on{border-color:var(--cyan);background:#dff1f5;color:#0b4f60}
 .pv-toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);z-index:10020;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,.88);
   color:#fff;font-size:14px;font-weight:700;max-width:90%;text-align:center}
 </style>
@@ -250,71 +285,69 @@ button:disabled{opacity:.45}
     このページは他の人に見せないでください。
   </div>
 
-  <!-- ===== お知らせバナー（アプリ内に出す帯） ===== -->
-  <div class="card">
-    <label>アプリのお知らせバナー</label>
-    <div class="hint" style="margin-bottom:10px">
-      ここに画像を入れると、アプリにピンクの帯が出ます。<br>
-      画像ごとに<b>出すダイヤ</b>を選べます（選ばなければ6つ全部）。<br>
-      空にすれば帯は消えます。通知とは別のものです。
-    </div>
+  <!-- ===== お知らせバナー（アプリ内に出すピンクの帯）=====
+       2026-12-21 作り直し（つとむーんTさんより「学園前にA、生駒と北大和BにBのつもりが生駒にしか出なかった。
+       もっと簡単に。本番とお試しを分けて分かりやすく」）。
+       ・ダイヤごとの今の状態を表で出す（どのダイヤに何が出ているか、出ていないかが一目で分かる）
+       ・出している画像のダイヤは、あとから札を押して足したり外したりできる
+       ・同じ画像を別のダイヤにも出す時は、もう一度足せば出す先が増える（前は「もう入っています」で断っていた）
+       ・出すダイヤは必ず選ぶ（何も選ばない＝全部、はやめた。「6つ全部」の札を押す） -->
+  <div class="card honban">
+    <div class="tag-top">📢 本番　ここで保存すると、みんなのアプリに出ます</div>
+    <div class="section-head" style="border:none;margin-bottom:4px;padding-bottom:0">アプリのお知らせバナー（ピンクの帯）</div>
+    <div class="hint" style="margin-top:0">画像を入れると、選んだダイヤのアプリにピンクの帯が出て、タップすると画像が出ます。通知とは別のものです。</div>
 
+    <div class="sub-head">ダイヤごとの今の状態</div>
+    <div id="newsTable"><div class="news-empty">読み込み中…</div></div>
+
+    <div class="sub-head">いま出している画像</div>
     <div id="newsList"><div class="news-empty">読み込み中…</div></div>
+    <div class="hint" style="margin-top:0">ダイヤの札を押すと、その画像を出すダイヤを足したり外したりできます（押すと確認が出ます）。</div>
 
+    <div class="sub-head">新しい画像を出す</div>
+    <div class="step"><b>1</b>画像のリンクを貼る</div>
     <a class="drive-link" href="https://drive.google.com/drive/folders/13xPmYN72dz4ryRC1UcdMHQ1d0h0edwug"
        target="_blank" rel="noopener">📁 ドライブの画像フォルダを開く</a>
+    <input type="text" id="newsUrl" placeholder="ドライブのリンクを貼り付け" oninput="newsUrlCheck()">
+    <div class="hint">ドライブで画像を長押し →「リンクをコピー」→ ここに貼るだけ。共有は「リンクを知っている全員」にしておいてください。</div>
+    <div id="newsUrlPv"></div>
 
-    <div class="row" style="margin-top:12px">
-      <label>画像を足す</label>
-      <input type="text" id="newsUrl" placeholder="ドライブのリンクを貼り付け">
-      <div class="hint">
-        ドライブで画像を長押し →「リンクをコピー」→ ここに貼るだけ。<br>
-        ※ 共有設定を「リンクを知っている全員」にしておいてください
-      </div>
-    </div>
-    <div class="row">
-      <input type="text" id="newsMemo" placeholder="メモ（省略可。画面には出ません）">
-    </div>
-    <div class="row">
-      <label>いつまで出すか（省略可）</label>
-      <input type="date" id="newsUntil">
-      <div class="hint">この日の終わりまで出して、次の日から自動で消えます。空ならずっと出ます。</div>
-    </div>
-    <!-- 出すダイヤ（2026-12-20 つとむーんTさんより「学園前と生駒で別の画像を出したい」） -->
-    <div class="row">
-      <label>どのダイヤに出すか（省略可）</label>
-      <div class="apps" id="newsApps"></div>
-      <div class="hint">
-        何も選ばなければ、<b>6つのアプリ全部</b>に出ます。<br>
-        学園前と生駒で別の画像にしたい時は、画像を1枚ずつ足して、それぞれ出すダイヤを選んでください。
-      </div>
-    </div>
+    <div class="step"><b>2</b>出すダイヤを選ぶ</div>
+    <button class="allchip" id="newsAllChip" onclick="newsPickAll()">6つ全部に出す</button>
+    <div class="chips" id="newsApps"></div>
+    <div class="picked none" id="newsPickedTxt">まだ選んでいません</div>
 
-    <!-- お試し：アプリでの見え方（2026-12-13） -->
-    <div class="row">
-      <label>👀 お試し（アプリでの見え方）</label>
-      <div class="pv-box">
-        <div class="tapsel" id="pvMode" style="margin-bottom:12px">
-          <button class="on" onclick="pvSetMode('')">いまのお知らせ</button>
-          <button onclick="pvSetMode('ny')">🎍 三が日（年賀状）</button>
-        </div>
-        <div class="pv-who">見るダイヤ：<select id="pvWho" onchange="pvBannerReset()"></select></div>
-        <button class="pv-banner" id="pvBanner" onclick="pvBannerTap()">📢 お知らせがあります！ ▸ タップして見る<span class="x">×</span></button>
-        <button class="pv-again hide" id="pvAgain" onclick="pvBannerReset()">↻ もう一度ためす</button>
-      </div>
-      <div class="hint">帯をタップすると、アプリと同じように破裂して画像が出ます。ここで試すだけなので、みんなには何も出ません。<br>
-        「いまのお知らせ」：上の「画像を足す」にリンクを貼っていればその画像で、空ならいま出ている画像で試します。<br>
-        「見るダイヤ」：そのダイヤのアプリに出る画像だけで試します。<br>
-        「🎍 三が日」：1/1〜1/3 は、お知らせが無くても帯が出て、タップすると年賀状が出ます（ほかのお知らせがあれば、閉じた後に続けて出ます）。</div>
-    </div>
+    <div class="step"><b>3</b>いつまで出すか（省略可）</div>
+    <input type="date" id="newsUntil">
+    <div class="hint">この日の終わりまで出して、次の日から自動で消えます。空ならずっと出ます。</div>
+    <input type="text" id="newsMemo" placeholder="メモ（省略可。アプリには出ません）" style="margin-top:10px">
 
-    <button class="main banner" onclick="addNews()">この画像を足す</button>
-    <button class="main clear" onclick="clearNews()">バナーを消す（全部から取り下げ）</button>
-    <div id="newsLog" class="hint"></div>
+    <button class="main banner" style="margin-top:16px" onclick="addNews()">4　この画像を出す（本番）</button>
+    <div id="newsLog"></div>
+    <button class="dangerbtn" onclick="clearNews()">🗑 バナーを全部消す（6つ全部から取り下げ）</button>
   </div>
 
-  <div class="card">
-    <div class="section-head">📣 一斉通知設定</div>
+  <!-- ===== お試し（この画面の中だけ。みんなには何も出ない）===== -->
+  <div class="card trial">
+    <div class="tag-top">🧪 お試し　ここで押しても、みんなのアプリには何も出ません</div>
+    <div class="pv-what">見るダイヤ（そのダイヤのアプリでどう出るか）</div>
+    <div class="pv-who" id="pvWho"></div>
+    <div class="tapsel" id="pvMode" style="margin-bottom:12px">
+      <button class="on" onclick="pvSetMode('')">いまのお知らせ</button>
+      <button onclick="pvSetMode('ny')">🎍 三が日（年賀状）</button>
+    </div>
+    <div class="pv-box">
+      <button class="pv-banner" id="pvBanner" onclick="pvBannerTap()">📢 お知らせがあります！ ▸ タップして見る<span class="x">×</span></button>
+      <div id="pvNone" class="hide" style="color:#cbd5e1;font-size:13px;text-align:center;padding:10px">このダイヤには、いまバナーは出ていません</div>
+      <button class="pv-again hide" id="pvAgain" onclick="pvBannerReset()">↻ もう一度ためす</button>
+    </div>
+    <div class="hint">本番で<b>いま出している画像</b>だけで見せます（上で保存した後の状態）。帯をタップすると、アプリと同じように破裂して画像が出ます。<br>
+      「🎍 三が日」：1/1〜1/3 は、お知らせが無くても帯が出て、タップすると年賀状が出ます（ほかのお知らせがあれば、閉じた後に続けて出ます）。</div>
+  </div>
+
+  <div class="card honban">
+    <div class="tag-top">📣 本番　一斉通知（下の「② 本当に送る」で、選んだダイヤのみんなのスマホに届きます）</div>
+    <div class="section-head">一斉通知設定</div>
     <div class="row">
       <label>タイトル</label>
       <input type="text" id="title" placeholder="例: 営業所からの連絡" maxlength="60">
@@ -342,8 +375,8 @@ button:disabled{opacity:.45}
         ドライブの画像は、共有を「リンクを知っている全員」にしておいてください。</div>
     </div>
 
-    <div class="row">
-      <label>👀 お試し（届いた通知の見え方）</label>
+    <div class="row trial-in">
+      <div class="tag-top">🧪 お試し　届いた通知の見え方（ここで押しても誰にも届きません）</div>
       <div class="pv-lock">
         <div class="clock" id="pvClock">0:00</div>
         <div class="date" id="pvDate"></div>
@@ -463,35 +496,76 @@ function pick(code){
   if(picked.has(code)) picked.delete(code); else picked.add(code);
   renderApps();
 }
-/* お知らせバナーを出すダイヤ（送信先の選択とは別）。空＝全部 */
+/* ==== お知らせバナーを出すダイヤ（2026-12-20〜、12-21 作り直し） ====
+   news.json の items[].apps に、出すダイヤの呼び名（a・ikoma・ba・c・yobi・special）を入れる。
+   apps が無い（空）＝6つ全部（アプリ側と同じ決まり）。
+   新しい画像は、出すダイヤを必ず選んでから足す（何も選ばない＝全部、だと間違えやすいのでやめた） */
 let newsPicked = new Set();
+let pvWho = 'a';              // お試しで見るダイヤ
+const APP_CODES = APPS.map(function(a){ return a.code; });
+function appName(c){ const a=APPS.find(function(x){ return x.code===c; }); return a ? a.name : c; }
+/* その画像を出しているダイヤの呼び名の一覧（apps が無ければ全部） */
+function newsAppsOf(it){
+  const a = (it && Array.isArray(it.apps)) ? it.apps : [];
+  return a.length ? APP_CODES.filter(function(c){ return a.indexOf(c) >= 0; }) : APP_CODES.slice();
+}
+function newsToWord(it){
+  const a = newsAppsOf(it);
+  return a.length === APP_CODES.length ? '6つ全部' : a.map(appName).join('・');
+}
+/* そのダイヤのアプリに出るか（アプリ側と同じ決まり） */
+function newsShowsIn(it, code){ return newsAppsOf(it).indexOf(code) >= 0; }
+function newsAlive(it){ return it && it.fileId && (!it.until || it.until >= ymd(new Date())); }
+function newsThumb(id, w){ return 'https://drive.google.com/thumbnail?id=' + id + '&sz=w' + (w||200); }
+
+/* 新しい画像の「出すダイヤ」の札 */
 function renderNewsApps(){
   const box = document.getElementById('newsApps');
   if(box) box.innerHTML = APPS.map(function(a){
-    const on = newsPicked.has(a.code);
-    return '<div class="app' + (on ? ' on' : '') + '" onclick="pickNews(\'' + a.code + '\')">'
-         + '<span class="mk">' + (on ? '☑' : '☐') + '</span><span>' + a.name + '</span></div>';
+    return '<div class="chip' + (newsPicked.has(a.code) ? ' on' : '') + '" onclick="pickNews(\'' + a.code + '\')">'
+         + (newsPicked.has(a.code) ? '☑ ' : '☐ ') + a.name + '</div>';
   }).join('');
-  const sel = document.getElementById('pvWho');
-  if(sel && !sel.options.length){
-    sel.innerHTML = APPS.map(function(a){ return '<option value="' + a.code + '">' + a.name + '</option>'; }).join('');
+  const all = newsPicked.size === APP_CODES.length;
+  const ab = document.getElementById('newsAllChip');
+  if(ab){ ab.classList.toggle('on', all); ab.textContent = (all ? '☑ ' : '☐ ') + '6つ全部に出す'; }
+  const t = document.getElementById('newsPickedTxt');
+  if(t){
+    if(!newsPicked.size){ t.className='picked none'; t.textContent='まだ選んでいません'; }
+    else{ t.className='picked'; t.textContent='→ ' + (all ? '6つ全部' : APP_CODES.filter(function(c){ return newsPicked.has(c); }).map(appName).join('・')) + ' に出します'; }
   }
+  renderPvWho();
 }
 function pickNews(code){
   if(newsPicked.has(code)) newsPicked.delete(code); else newsPicked.add(code);
   renderNewsApps();
 }
-/* 画像の出す先を言葉に。apps が無い（空）なら全部 */
-function newsToWord(it){
-  const a = (it && Array.isArray(it.apps)) ? it.apps : [];
-  if(!a.length) return '6つ全部';
-  return APPS.filter(function(x){ return a.indexOf(x.code) >= 0; }).map(function(x){ return x.name; }).join('・');
+function newsPickAll(){
+  newsPicked = (newsPicked.size === APP_CODES.length) ? new Set() : new Set(APP_CODES);
+  renderNewsApps();
 }
-/* そのダイヤのアプリに出るか（アプリ側と同じ決まり） */
-function newsShowsIn(it, code){
-  const a = (it && Array.isArray(it.apps)) ? it.apps : [];
-  return !a.length || a.indexOf(code) >= 0;
+/* 貼ったリンクの画像を、すぐ小さく見せる（違う画像を出さないように）。同じ画像が出ていれば知らせる */
+function newsUrlCheck(){
+  const box = document.getElementById('newsUrlPv');
+  if(!box) return;
+  const raw = document.getElementById('newsUrl').value;
+  const id = extractDriveId(raw);
+  if(!raw.trim()){ box.innerHTML=''; return; }
+  if(!id){ box.innerHTML='<div class="urlpv warn2">リンクから画像を読み取れません。ドライブの「リンクをコピー」を貼ってください</div>'; return; }
+  const k = ((NEWS_DATA && NEWS_DATA.items) || []).findIndex(function(x){ return x.fileId === id; });
+  box.innerHTML = '<div class="urlpv' + (k >= 0 ? ' warn2' : '') + '"><img src="' + newsThumb(id) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'
+    + '<div>' + (k >= 0
+        ? '<b>この画像は「画像' + (k+1) + '」としてもう出しています</b>（' + esc(newsToWord(NEWS_DATA.items[k])) + '）。<br>下で選んだダイヤを、出す先に足します。'
+        : 'この画像を出します。<br>違う画像の時は、リンクを貼り直してください。') + '</div></div>';
 }
+/* お試しの「見るダイヤ」 */
+function renderPvWho(){
+  const box = document.getElementById('pvWho');
+  if(!box) return;
+  box.innerHTML = APPS.map(function(a){
+    return '<button class="' + (a.code === pvWho ? 'on' : '') + '" onclick="pvSetWho(\'' + a.code + '\')">' + a.name + '</button>';
+  }).join('');
+}
+function pvSetWho(c){ pvWho = c; renderPvWho(); pvBannerReset(); }
 function toggleAll(){
   if(picked.size === APPS.length) picked.clear();
   else picked = new Set(APPS.map(function(a){ return a.code; }));
@@ -554,27 +628,69 @@ async function loadNews(){
 }
 
 function renderNews(){
+  const items = (NEWS_DATA && NEWS_DATA.items) || [];
+  /* ダイヤごとの今の状態：どのダイヤに何番の画像が出ているか。出ていないダイヤは「なし」 */
+  const tb = document.getElementById('newsTable');
+  if(tb){
+    tb.innerHTML = '<table class="nt">' + APPS.map(function(a){
+      const hit = [];
+      items.forEach(function(it, i){ if(newsAlive(it) && newsShowsIn(it, a.code)) hit.push(i); });
+      return '<tr><td class="nm">' + a.name + '</td><td>'
+        + (hit.length ? hit.map(function(i){
+            return '<span class="th"><img src="' + newsThumb(items[i].fileId, 100) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">画像' + (i+1) + '</span>';
+          }).join('') : '<span class="none">なし（帯は出ません）</span>')
+        + '</td></tr>';
+    }).join('') + '</table>';
+  }
   const box = document.getElementById('newsList');
   if(!box) return;
-  const items = (NEWS_DATA && NEWS_DATA.items) || [];
   if(!items.length){
     box.innerHTML = '<div class="news-empty">いまバナーは出ていません</div>';
+    pvBannerReset();
     return;
   }
   const today = ymd(new Date());
   box.innerHTML = items.map(function(it, i){
-    const src = 'https://drive.google.com/thumbnail?id=' + it.fileId + '&sz=w200';
     const expired = it.until && it.until < today;
-    const untilTxt = it.until
-      ? '<span class="until">' + (expired ? '期限切れ（アプリには出ていません）' : jpDate(it.until) + 'まで') + '</span><br>'
-      : '';
+    const on = newsAppsOf(it);
     return '<div class="news-item' + (expired ? ' expired' : '') + '">'
-      + '<img src="' + src + '" alt="" onerror="this.style.visibility=\'hidden\'">'
-      + '<div class="txt"><span class="to">📍 ' + esc(newsToWord(it)) + '</span><br>' + (it.memo ? esc(it.memo) + '<br>' : '') + untilTxt
-      + '<span style="color:#8fa3c0;font-size:11px">' + it.fileId + '</span></div>'
-      + '<button class="del" onclick="removeNews(' + i + ')">削除</button>'
+      + '<div class="top">'
+      +   '<img src="' + newsThumb(it.fileId) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'
+      +   '<div class="txt"><span class="no">画像' + (i+1) + '</span><br>'
+      +     (it.until ? '<span class="until">' + (expired ? '期限切れ（アプリには出ていません）' : jpDate(it.until) + 'まで') + '</span><br>' : '<span class="until">期限なし</span><br>')
+      +     (it.memo ? esc(it.memo) : '')
+      +   '</div>'
+      +   '<button class="del" onclick="removeNews(' + i + ')">削除</button>'
+      + '</div>'
+      + '<div class="dl">出しているダイヤ（押して足す・外す）</div>'
+      + '<div class="chips">' + APPS.map(function(a){
+          const o = on.indexOf(a.code) >= 0;
+          return '<div class="chip' + (o ? ' on' : '') + '" onclick="newsToggleDia(' + i + ',\'' + a.code + '\')">' + (o ? '☑ ' : '☐ ') + a.name + '</div>';
+        }).join('') + '</div>'
       + '</div>';
   }).join('');
+  pvBannerReset();
+}
+/* 出している画像のダイヤを1つ足す・外す（確かめてから保存） */
+async function newsToggleDia(i, code){
+  if(!NEWS_DATA || !NEWS_DATA.items[i]) return;
+  const it = NEWS_DATA.items[i];
+  const cur = newsAppsOf(it);
+  const has = cur.indexOf(code) >= 0;
+  const next = has ? cur.filter(function(c){ return c !== code; }) : APP_CODES.filter(function(c){ return c === code || cur.indexOf(c) >= 0; });
+  if(!next.length){
+    if(!confirm('画像' + (i+1) + 'は、どのダイヤにも出なくなります。\n\nこの画像を外しますか？')) return;
+    return removeNews(i, true);
+  }
+  if(!confirm(has ? '画像' + (i+1) + 'を「' + appName(code) + '」から外しますか？\n\n残り：' + next.map(appName).join('・')
+                  : '画像' + (i+1) + 'を「' + appName(code) + '」にも出しますか？\n\n出す先：' + next.map(appName).join('・'))) return;
+  const back = JSON.stringify(it);
+  if(next.length === APP_CODES.length) delete it.apps; else it.apps = next;
+  newsSay('保存しています…');
+  if(await saveNews('お知らせバナーの出すダイヤを変更')){
+    renderNews();
+    newsSay('✅ 画像' + (i+1) + 'の出す先を「' + newsToWord(it) + '」にしました。アプリに出るまで数分かかります');
+  }else{ NEWS_DATA.items[i] = JSON.parse(back); renderNews(); }
 }
 
 /* いまGitHubにある news.json の版(sha)を取り直す。
@@ -640,39 +756,58 @@ async function addNews(){
   if(!NEWS_DATA){ newsSay('先に読み込みが終わるのを待ってください'); return; }
   const raw = document.getElementById('newsUrl').value;
   const id = extractDriveId(raw);
-  if(!id){ newsSay('リンクから画像を読み取れませんでした。ドライブの「リンクをコピー」を貼ってください'); return; }
-  if(NEWS_DATA.items.some(function(x){ return x.fileId === id; })){
-    newsSay('その画像はもう入っています'); return;
-  }
+  if(!id){ newsSay('① 画像のリンクを貼ってください（ドライブの「リンクをコピー」）'); return; }
+  if(!newsPicked.size){ newsSay('② 出すダイヤを選んでください（全部なら「6つ全部に出す」）'); return; }
   const memo = document.getElementById('newsMemo').value.trim();
   const until = document.getElementById('newsUntil').value;   // 空なら期限なし
-  const item = { fileId: id, memo: memo };
-  if(until) item.until = until;
-  /* 出すダイヤ。全部選んだ時と何も選ばない時は書かない（＝全部に出る） */
-  if(newsPicked.size > 0 && newsPicked.size < APPS.length){
-    item.apps = APPS.map(function(a){ return a.code; }).filter(function(c){ return newsPicked.has(c); });
+  const pick = APP_CODES.filter(function(c){ return newsPicked.has(c); });
+  const k = NEWS_DATA.items.findIndex(function(x){ return x.fileId === id; });
+  const back = JSON.stringify(NEWS_DATA.items);
+  let msg, done;
+  if(k >= 0){
+    /* 同じ画像がもう出ている：出す先を足す（前は「もう入っています」で断っていた） */
+    const it = NEWS_DATA.items[k];
+    const next = APP_CODES.filter(function(c){ return pick.indexOf(c) >= 0 || newsShowsIn(it, c); });
+    if(next.length === newsAppsOf(it).length){ newsSay('画像' + (k+1) + 'は、選んだダイヤにもう出ています'); return; }
+    if(!confirm('この画像は「画像' + (k+1) + '」として、もう出しています（' + newsToWord(it) + '）。\n\n'
+                + '出す先を次のように増やしますか？\n→ ' + next.map(appName).join('・')
+                + (until ? '\n\n期限：' + jpDate(until) + 'まで' : ''))) return;
+    if(next.length === APP_CODES.length) delete it.apps; else it.apps = next;
+    if(until) it.until = until;
+    if(memo) it.memo = memo;
+    msg = 'お知らせバナーの出すダイヤを追加';
+    done = '✅ 画像' + (k+1) + 'を「' + newsToWord(it) + '」に出します。アプリに出るまで数分かかります';
+  }else{
+    const word = pick.length === APP_CODES.length ? '6つ全部' : pick.map(appName).join('・');
+    if(!confirm('この画像を、次のダイヤに出しますか？（本番）\n\n→ ' + word
+                + '\n\n期限：' + (until ? jpDate(until) + 'まで' : 'なし（消すまで出ます）'))) return;
+    const item = { fileId: id, memo: memo };
+    if(until) item.until = until;
+    if(pick.length < APP_CODES.length) item.apps = pick;
+    NEWS_DATA.items.push(item);
+    msg = 'お知らせバナーに画像を追加';
+    done = '✅ 画像' + NEWS_DATA.items.length + 'を「' + word + '」に出します。アプリに出るまで数分かかります';
   }
-  NEWS_DATA.items.push(item);
   newsSay('保存しています…');
-  if(await saveNews('お知らせバナーに画像を追加')){
+  if(await saveNews(msg)){
     document.getElementById('newsUrl').value = '';
     document.getElementById('newsMemo').value = '';
     document.getElementById('newsUntil').value = '';
-    newsPicked = new Set(); renderNewsApps();
+    newsPicked = new Set(); renderNewsApps(); newsUrlCheck();
     renderNews();
-    newsSay('追加しました。アプリに出るまで数分かかります');
-  }else{ NEWS_DATA.items.pop(); renderNews(); }
+    newsSay(done);
+  }else{ NEWS_DATA.items = JSON.parse(back); renderNews(); }
 }
 
-async function removeNews(i){
+async function removeNews(i, asked){
   if(!NEWS_DATA) return;
-  if(!confirm('この画像をお知らせから外しますか？')) return;
+  if(!asked && !confirm('画像' + (i+1) + 'を外しますか？\n\n今出しているダイヤ（' + newsToWord(NEWS_DATA.items[i]) + '）から消えます。')) return;
   const back = NEWS_DATA.items.slice();
   NEWS_DATA.items.splice(i, 1);
   newsSay('保存しています…');
   if(await saveNews('お知らせバナーから画像を削除')){
     renderNews();
-    newsSay('外しました。アプリに反映されるまで数分かかります');
+    newsSay('✅ 外しました。アプリに反映されるまで数分かかります');
   }else{ NEWS_DATA.items = back; renderNews(); }
 }
 
@@ -685,7 +820,7 @@ async function clearNews(){
   newsSay('保存しています…');
   if(await saveNews('お知らせバナーを取り下げ')){
     renderNews();
-    newsSay('消しました。アプリに反映されるまで数分かかります');
+    newsSay('✅ 消しました。アプリに反映されるまで数分かかります');
   }else{ NEWS_DATA.items = back; renderNews(); }
 }
 
@@ -1074,13 +1209,10 @@ function pvModalOpen(ids){
 function pvModalClose(){ document.getElementById('pvModal').classList.remove('on'); }
 
 /* --- アプリのピンクの帯 --- */
+/* お試しで出す画像：本番で「いま」そのダイヤに出している画像だけ（貼っただけのリンクは使わない。2026-12-21） */
 function pvBannerIds(){
-  const id = extractDriveId(document.getElementById('newsUrl').value);
-  if(id) return [id];
-  const today = ymd(new Date());
-  const who = (document.getElementById('pvWho') || {}).value || 'a';
   return ((NEWS_DATA && NEWS_DATA.items) || [])
-    .filter(function(x){ return x && x.fileId && (!x.until || x.until >= today) && newsShowsIn(x, who); })
+    .filter(function(x){ return newsAlive(x) && newsShowsIn(x, pvWho); })
     .map(function(x){ return x.fileId; });
 }
 let PV_MODE = '';   // '' いまのお知らせ／'ny' 三が日（年賀状）
@@ -1106,7 +1238,12 @@ function pvBannerTap(){
 }
 function pvBannerReset(){
   const b = document.getElementById('pvBanner');
-  b.classList.remove('burst'); b.style.display = '';
+  if(!b) return;
+  /* そのダイヤに出している画像が無ければ、アプリと同じく帯を出さない（三が日は年賀状のため出す） */
+  const none = PV_MODE !== 'ny' && !pvBannerIds().length;
+  b.classList.remove('burst'); b._bursting = false;
+  b.style.display = none ? 'none' : '';
+  document.getElementById('pvNone').classList.toggle('hide', !none);
   document.getElementById('pvAgain').classList.add('hide');
 }
 /* 破裂と煙（アプリと同じ） */
