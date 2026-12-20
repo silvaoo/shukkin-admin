@@ -47,6 +47,9 @@ textarea{min-height:120px;resize:vertical}
 }
 .app.on{border-color:#22d3ee;background:rgba(34,211,238,.14)}
 .app .mk{font-size:18px;width:20px;text-align:center}
+.news-item .to{display:inline-block;margin-top:2px;padding:1px 8px;border-radius:999px;background:rgba(34,211,238,.16);color:#7de3f5;font-size:12px;font-weight:700}
+.pv-who{margin:0 0 10px;font-size:13px;font-weight:700;color:#fff}
+.pv-who select{font-size:15px;padding:6px 8px;border-radius:8px;background:var(--card2);color:#fff;border:1px solid var(--line)}
 .allbtn{
   width:100%;padding:10px;margin-top:10px;background:var(--card2);
   color:#ffffff;border:1px solid var(--line);border-radius:8px;font-size:14px;
@@ -251,7 +254,8 @@ button:disabled{opacity:.45}
   <div class="card">
     <label>アプリのお知らせバナー</label>
     <div class="hint" style="margin-bottom:10px">
-      ここに画像を入れると、6つのアプリすべてにピンクの帯が出ます。<br>
+      ここに画像を入れると、アプリにピンクの帯が出ます。<br>
+      画像ごとに<b>出すダイヤ</b>を選べます（選ばなければ6つ全部）。<br>
       空にすれば帯は消えます。通知とは別のものです。
     </div>
 
@@ -276,6 +280,15 @@ button:disabled{opacity:.45}
       <input type="date" id="newsUntil">
       <div class="hint">この日の終わりまで出して、次の日から自動で消えます。空ならずっと出ます。</div>
     </div>
+    <!-- 出すダイヤ（2026-12-20 つとむーんTさんより「学園前と生駒で別の画像を出したい」） -->
+    <div class="row">
+      <label>どのダイヤに出すか（省略可）</label>
+      <div class="apps" id="newsApps"></div>
+      <div class="hint">
+        何も選ばなければ、<b>6つのアプリ全部</b>に出ます。<br>
+        学園前と生駒で別の画像にしたい時は、画像を1枚ずつ足して、それぞれ出すダイヤを選んでください。
+      </div>
+    </div>
 
     <!-- お試し：アプリでの見え方（2026-12-13） -->
     <div class="row">
@@ -285,11 +298,13 @@ button:disabled{opacity:.45}
           <button class="on" onclick="pvSetMode('')">いまのお知らせ</button>
           <button onclick="pvSetMode('ny')">🎍 三が日（年賀状）</button>
         </div>
+        <div class="pv-who">見るダイヤ：<select id="pvWho" onchange="pvBannerReset()"></select></div>
         <button class="pv-banner" id="pvBanner" onclick="pvBannerTap()">📢 お知らせがあります！ ▸ タップして見る<span class="x">×</span></button>
         <button class="pv-again hide" id="pvAgain" onclick="pvBannerReset()">↻ もう一度ためす</button>
       </div>
       <div class="hint">帯をタップすると、アプリと同じように破裂して画像が出ます。ここで試すだけなので、みんなには何も出ません。<br>
         「いまのお知らせ」：上の「画像を足す」にリンクを貼っていればその画像で、空ならいま出ている画像で試します。<br>
+        「見るダイヤ」：そのダイヤのアプリに出る画像だけで試します。<br>
         「🎍 三が日」：1/1〜1/3 は、お知らせが無くても帯が出て、タップすると年賀状が出ます（ほかのお知らせがあれば、閉じた後に続けて出ます）。</div>
     </div>
 
@@ -412,7 +427,7 @@ function showProperScreen(){
   const has = !!getToken();
   document.getElementById('setup').className = has ? 'hide' : '';
   document.getElementById('main').className  = has ? '' : 'hide';
-  if(has){ renderApps(); renderQuickTitles(); renderQuickBodies(); renderExp(); loadNews(); loadHistory(); }
+  if(has){ renderApps(); renderNewsApps(); renderQuickTitles(); renderQuickBodies(); renderExp(); loadNews(); loadHistory(); }
 }
 
 function saveToken(){
@@ -447,6 +462,35 @@ function renderApps(){
 function pick(code){
   if(picked.has(code)) picked.delete(code); else picked.add(code);
   renderApps();
+}
+/* お知らせバナーを出すダイヤ（送信先の選択とは別）。空＝全部 */
+let newsPicked = new Set();
+function renderNewsApps(){
+  const box = document.getElementById('newsApps');
+  if(box) box.innerHTML = APPS.map(function(a){
+    const on = newsPicked.has(a.code);
+    return '<div class="app' + (on ? ' on' : '') + '" onclick="pickNews(\'' + a.code + '\')">'
+         + '<span class="mk">' + (on ? '☑' : '☐') + '</span><span>' + a.name + '</span></div>';
+  }).join('');
+  const sel = document.getElementById('pvWho');
+  if(sel && !sel.options.length){
+    sel.innerHTML = APPS.map(function(a){ return '<option value="' + a.code + '">' + a.name + '</option>'; }).join('');
+  }
+}
+function pickNews(code){
+  if(newsPicked.has(code)) newsPicked.delete(code); else newsPicked.add(code);
+  renderNewsApps();
+}
+/* 画像の出す先を言葉に。apps が無い（空）なら全部 */
+function newsToWord(it){
+  const a = (it && Array.isArray(it.apps)) ? it.apps : [];
+  if(!a.length) return '6つ全部';
+  return APPS.filter(function(x){ return a.indexOf(x.code) >= 0; }).map(function(x){ return x.name; }).join('・');
+}
+/* そのダイヤのアプリに出るか（アプリ側と同じ決まり） */
+function newsShowsIn(it, code){
+  const a = (it && Array.isArray(it.apps)) ? it.apps : [];
+  return !a.length || a.indexOf(code) >= 0;
 }
 function toggleAll(){
   if(picked.size === APPS.length) picked.clear();
@@ -526,7 +570,7 @@ function renderNews(){
       : '';
     return '<div class="news-item' + (expired ? ' expired' : '') + '">'
       + '<img src="' + src + '" alt="" onerror="this.style.visibility=\'hidden\'">'
-      + '<div class="txt">' + (it.memo ? esc(it.memo) + '<br>' : '') + untilTxt
+      + '<div class="txt"><span class="to">📍 ' + esc(newsToWord(it)) + '</span><br>' + (it.memo ? esc(it.memo) + '<br>' : '') + untilTxt
       + '<span style="color:#8fa3c0;font-size:11px">' + it.fileId + '</span></div>'
       + '<button class="del" onclick="removeNews(' + i + ')">削除</button>'
       + '</div>';
@@ -604,12 +648,17 @@ async function addNews(){
   const until = document.getElementById('newsUntil').value;   // 空なら期限なし
   const item = { fileId: id, memo: memo };
   if(until) item.until = until;
+  /* 出すダイヤ。全部選んだ時と何も選ばない時は書かない（＝全部に出る） */
+  if(newsPicked.size > 0 && newsPicked.size < APPS.length){
+    item.apps = APPS.map(function(a){ return a.code; }).filter(function(c){ return newsPicked.has(c); });
+  }
   NEWS_DATA.items.push(item);
   newsSay('保存しています…');
   if(await saveNews('お知らせバナーに画像を追加')){
     document.getElementById('newsUrl').value = '';
     document.getElementById('newsMemo').value = '';
     document.getElementById('newsUntil').value = '';
+    newsPicked = new Set(); renderNewsApps();
     renderNews();
     newsSay('追加しました。アプリに出るまで数分かかります');
   }else{ NEWS_DATA.items.pop(); renderNews(); }
@@ -630,7 +679,7 @@ async function removeNews(i){
 async function clearNews(){
   if(!NEWS_DATA) return;
   if(!NEWS_DATA.items.length){ newsSay('いまバナーは出ていません'); return; }
-  if(!confirm('バナーを消しますか？\n\n6つのアプリすべてから、お知らせの帯が消えます。')) return;
+  if(!confirm('バナーを全部消しますか？\n\n6つのアプリすべてから、お知らせの帯と画像が全部消えます。\n（1枚だけ外す時は、その画像の「削除」を押してください）')) return;
   const back = NEWS_DATA.items.slice();
   NEWS_DATA.items = [];
   newsSay('保存しています…');
@@ -1029,8 +1078,9 @@ function pvBannerIds(){
   const id = extractDriveId(document.getElementById('newsUrl').value);
   if(id) return [id];
   const today = ymd(new Date());
+  const who = (document.getElementById('pvWho') || {}).value || 'a';
   return ((NEWS_DATA && NEWS_DATA.items) || [])
-    .filter(function(x){ return x && x.fileId && (!x.until || x.until >= today); })
+    .filter(function(x){ return x && x.fileId && (!x.until || x.until >= today) && newsShowsIn(x, who); })
     .map(function(x){ return x.fileId; });
 }
 let PV_MODE = '';   // '' いまのお知らせ／'ny' 三が日（年賀状）
