@@ -178,6 +178,12 @@ button:disabled{opacity:.45}
 .pv-who button.on{border-color:#374151;background:#374151;color:#fff}
 .pv-what{margin:0 0 10px;font-size:13px;font-weight:700;color:#374151}
 .pv-again.hide{display:none}
+/* 出す期間（2026-12-21） */
+.news-item .per{margin-top:10px;padding:9px 10px;border-radius:9px;font-size:14px;font-weight:800;line-height:1.5;background:#e8f5ec;color:#14532d;border:1px solid #9fd3b0}
+.news-item .per.end{background:#fff4d6;color:#7a5200;border-color:#e8c25a}
+.news-item .per.over{background:#fde8e8;color:#991b1b;border-color:#f0a0a0}
+.news-item .per small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.nt .th small{font-weight:700;color:#7a6a4f;font-size:11px}
 /* 一斉通知の中のお試し（届いた通知の見え方）も、灰色の点線で本番と分ける */
 .trial-in{margin-top:4px;padding:0 12px 12px;border:3px dashed #9a9aa6;border-radius:12px;background:#eef0f4;overflow:hidden}
 .trial-in .tag-top{margin:0 -12px 12px;padding:7px 12px;background:#6b7280;color:#fff;font-weight:900;font-size:13px}
@@ -317,9 +323,11 @@ button:disabled{opacity:.45}
     <div class="chips" id="newsApps"></div>
     <div class="picked none" id="newsPickedTxt">まだ選んでいません</div>
 
-    <div class="step"><b>3</b>いつまで出すか（省略可）</div>
-    <input type="date" id="newsUntil">
-    <div class="hint">この日の終わりまで出して、次の日から自動で消えます。空ならずっと出ます。</div>
+    <div class="step"><b>3</b>いつまで出すか</div>
+    <!-- 2026-12-21 つとむーんTさんより「いつまで出るのか分かるように」（3日間・1週間などのボタンは要らない） -->
+    <input type="date" id="newsUntil" oninput="newsUntilPaint()" onchange="newsUntilPaint()">
+    <div class="picked" id="newsUntilTxt"></div>
+    <div class="hint">選んだ日の終わりまで出して、次の日から自動で消えます。空なら、削除するまでずっと出ます。</div>
     <input type="text" id="newsMemo" placeholder="メモ（省略可。アプリには出ません）" style="margin-top:10px">
 
     <button class="main banner" style="margin-top:16px" onclick="addNews()">4　この画像を出す（本番）</button>
@@ -520,6 +528,7 @@ function newsThumb(id, w){ return 'https://drive.google.com/thumbnail?id=' + id 
 
 /* 新しい画像の「出すダイヤ」の札 */
 function renderNewsApps(){
+  newsUntilPaint();
   const box = document.getElementById('newsApps');
   if(box) box.innerHTML = APPS.map(function(a){
     return '<div class="chip' + (newsPicked.has(a.code) ? ' on' : '') + '" onclick="pickNews(\'' + a.code + '\')">'
@@ -637,7 +646,9 @@ function renderNews(){
       items.forEach(function(it, i){ if(newsAlive(it) && newsShowsIn(it, a.code)) hit.push(i); });
       return '<tr><td class="nm">' + a.name + '</td><td>'
         + (hit.length ? hit.map(function(i){
-            return '<span class="th"><img src="' + newsThumb(items[i].fileId, 100) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">画像' + (i+1) + '</span>';
+            const u = items[i].until;
+            return '<span class="th"><img src="' + newsThumb(items[i].fileId, 100) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">画像' + (i+1)
+              + '<small>（' + (u ? (daysLeft(u) === 1 ? '今日まで' : jpMD(u).replace(/（.）/, '') + 'まで') : '期限なし') + '）</small></span>';
           }).join('') : '<span class="none">なし（帯は出ません）</span>')
         + '</td></tr>';
     }).join('') + '</table>';
@@ -657,11 +668,13 @@ function renderNews(){
       + '<div class="top">'
       +   '<img src="' + newsThumb(it.fileId) + '" alt="" referrerpolicy="no-referrer" onerror="this.style.visibility=\'hidden\'">'
       +   '<div class="txt"><span class="no">画像' + (i+1) + '</span><br>'
-      +     (it.until ? '<span class="until">' + (expired ? '期限切れ（アプリには出ていません）' : jpDate(it.until) + 'まで') + '</span><br>' : '<span class="until">期限なし</span><br>')
       +     (it.memo ? esc(it.memo) : '')
       +   '</div>'
       +   '<button class="del" onclick="removeNews(' + i + ')">削除</button>'
       + '</div>'
+      + (function(){ const w = perWord(it);
+          return '<div class="per ' + w.cls + '">' + w.txt + '<small>' + w.sub + '</small></div>'; })()
+
       + '<div class="dl">出しているダイヤ（押して足す・外す）</div>'
       + '<div class="chips">' + APPS.map(function(a){
           const o = on.indexOf(a.code) >= 0;
@@ -758,6 +771,8 @@ async function addNews(){
   const id = extractDriveId(raw);
   if(!id){ newsSay('① 画像のリンクを貼ってください（ドライブの「リンクをコピー」）'); return; }
   if(!newsPicked.size){ newsSay('② 出すダイヤを選んでください（全部なら「6つ全部に出す」）'); return; }
+  { const u0 = document.getElementById('newsUntil').value;
+    if(u0 && daysLeft(u0) < 1){ newsSay('③ その日はもう過ぎています。今日より後の日を選んでください'); return; } }
   const memo = document.getElementById('newsMemo').value.trim();
   const until = document.getElementById('newsUntil').value;   // 空なら期限なし
   const pick = APP_CODES.filter(function(c){ return newsPicked.has(c); });
@@ -768,21 +783,29 @@ async function addNews(){
     /* 同じ画像がもう出ている：出す先を足す（前は「もう入っています」で断っていた） */
     const it = NEWS_DATA.items[k];
     const next = APP_CODES.filter(function(c){ return pick.indexOf(c) >= 0 || newsShowsIn(it, c); });
-    if(next.length === newsAppsOf(it).length){ newsSay('画像' + (k+1) + 'は、選んだダイヤにもう出ています'); return; }
+    if(next.length === newsAppsOf(it).length){
+      if(!until || until === it.until){ newsSay('画像' + (k+1) + 'は、選んだダイヤにもう出ています'); return; }
+      if(!confirm('画像' + (k+1) + 'の期間を、' + jpMD(until) + 'まで に変えますか？')) return;
+      it.until = until;
+      msg = 'お知らせバナーの期限を変更';
+      done = '✅ 画像' + (k+1) + 'は ' + jpMD(until) + 'まで 出します';
+    }else{
     if(!confirm('この画像は「画像' + (k+1) + '」として、もう出しています（' + newsToWord(it) + '）。\n\n'
                 + '出す先を次のように増やしますか？\n→ ' + next.map(appName).join('・')
-                + (until ? '\n\n期限：' + jpDate(until) + 'まで' : ''))) return;
+                + (until ? '\n\n期間も ' + jpMD(until) + 'まで に変えます' : ''))) return;
     if(next.length === APP_CODES.length) delete it.apps; else it.apps = next;
     if(until) it.until = until;
     if(memo) it.memo = memo;
     msg = 'お知らせバナーの出すダイヤを追加';
     done = '✅ 画像' + (k+1) + 'を「' + newsToWord(it) + '」に出します。アプリに出るまで数分かかります';
+    }
   }else{
     const word = pick.length === APP_CODES.length ? '6つ全部' : pick.map(appName).join('・');
     if(!confirm('この画像を、次のダイヤに出しますか？（本番）\n\n→ ' + word
-                + '\n\n期限：' + (until ? jpDate(until) + 'まで' : 'なし（消すまで出ます）'))) return;
+                + '\n\n期間：' + (until ? jpMD(until) + 'まで（' + (daysLeft(until) === 1 ? '今日だけ' : '今日から' + daysLeft(until) + '日間') + '）' : '取り下げるまで（期限なし）'))) return;
     const item = { fileId: id, memo: memo };
     if(until) item.until = until;
+    item.since = ymd(new Date());        // いつから出しているか（表示だけに使う）
     if(pick.length < APP_CODES.length) item.apps = pick;
     NEWS_DATA.items.push(item);
     msg = 'お知らせバナーに画像を追加';
@@ -793,7 +816,7 @@ async function addNews(){
     document.getElementById('newsUrl').value = '';
     document.getElementById('newsMemo').value = '';
     document.getElementById('newsUntil').value = '';
-    newsPicked = new Set(); renderNewsApps(); newsUrlCheck();
+    newsPicked = new Set(); renderNewsApps(); newsUrlCheck(); newsUntilPaint();
     renderNews();
     newsSay(done);
   }else{ NEWS_DATA.items = JSON.parse(back); renderNews(); }
@@ -976,6 +999,42 @@ function sleep(ms){ return new Promise(function(r){ setTimeout(r, ms); }); }
 /* ==== 小さな道具 ==== */
 function ymd(d){
   return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+/* 2026-12-23 → 12月23日（水）。出す期間の表示に使う */
+function jpMD(s){
+  const p = String(s).split('-').map(Number);
+  if(p.length !== 3) return s;
+  const w = '日月火水木金土'.charAt(new Date(p[0], p[1]-1, p[2]).getDay());
+  return p[1] + '月' + p[2] + '日（' + w + '）';
+}
+/* 今日から数えて n 日目（今日＝1）の日付 */
+function ymdAdd(n){ const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() + n - 1); return ymd(d); }
+/* 今日を入れて、あと何日出るか（今日まで＝1） */
+function daysLeft(until){
+  const t = new Date(); t.setHours(0,0,0,0);
+  const p = String(until).split('-').map(Number);
+  return Math.round((new Date(p[0], p[1]-1, p[2]) - t) / 86400000) + 1;
+}
+/* 出す期間を言葉に。{cls, txt, sub} */
+function perWord(it){
+  const since = !it.since ? '' : (it.since === ymd(new Date()) ? '今日から出しています。' : jpMD(it.since) + 'から出しています。');
+  if(!it.until) return {cls:'', txt:'📅 取り下げるまで出します（期限なし）', sub:since + '削除するまで、ずっと出ます'};
+  const n = daysLeft(it.until);
+  if(n < 1)  return {cls:'over', txt:'⛔ 期限切れ（' + jpMD(it.until) + 'まで）', sub:'いまアプリには出ていません。いらなければ削除してください'};
+  if(n === 1) return {cls:'end', txt:'📅 今日まで出します', sub:since + jpMD(it.until) + 'の終わりまで。明日から自動で消えます'};
+  return {cls:'', txt:'📅 ' + jpMD(it.until) + 'まで出します（今日を入れてあと' + n + '日）', sub:since + jpMD(ymdAdd(n+1)) + 'から自動で消えます'};
+}
+function newsUntilPaint(){
+  const v = document.getElementById('newsUntil').value;
+  const t = document.getElementById('newsUntilTxt');
+  if(t){
+    if(!v){ t.className='picked'; t.textContent='→ 取り下げるまで出します（期限なし）'; }
+    else{
+      const n = daysLeft(v);
+      if(n < 1){ t.className='picked none'; t.textContent='→ その日はもう過ぎています。今日より後の日を選んでください'; }
+      else t.className='picked', t.textContent='→ ' + jpMD(v) + 'まで出します（' + (n === 1 ? '今日だけ' : '今日から' + n + '日間') + '）';
+    }
+  }
 }
 function jpDate(s){            // 2026-10-03 → 2026年10月3日
   const p = String(s).split('-').map(Number);
