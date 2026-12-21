@@ -183,6 +183,15 @@ button:disabled{opacity:.45}
 .news-item .per.end{background:#fff4d6;color:#7a5200;border-color:#e8c25a}
 .news-item .per.over{background:#fde8e8;color:#991b1b;border-color:#f0a0a0}
 .news-item .per small{display:block;font-size:12px;font-weight:700;opacity:.85}
+.news-item .perh{display:flex;align-items:flex-start;gap:8px}
+.news-item .perh span{flex:1;min-width:0}
+.news-item .peredit{flex:none;padding:5px 10px;border-radius:8px;border:2px solid currentColor;background:#fff;color:inherit;font-weight:900;font-size:13px;cursor:pointer;font-family:inherit}
+.news-item .per.edit{background:#fff7fa;color:var(--text);border:2px dashed #c2185b}
+.news-item .per.edit input{margin-top:8px}
+.news-item .per.edit .perw{margin-top:6px;font-size:14px;font-weight:800;color:#8a1240}
+.news-item .per.edit button{display:block;width:100%;margin-top:8px;padding:11px;border-radius:10px;font-weight:900;font-size:14px;cursor:pointer;font-family:inherit}
+.news-item .per.edit .ok{border:none;background:#c2185b;color:#fff}
+.news-item .per.edit .sub{border:1px solid var(--line);background:#fff;color:var(--text)}
 .nt .th small{font-weight:700;color:#7a6a4f;font-size:11px}
 /* 一斉通知の中のお試し（届いた通知の見え方）も、灰色の点線で本番と分ける */
 .trial-in{margin-top:4px;padding:0 12px 12px;border:3px dashed #9a9aa6;border-radius:12px;background:#eef0f4;overflow:hidden}
@@ -673,7 +682,17 @@ function renderNews(){
       +   '<button class="del" onclick="removeNews(' + i + ')">削除</button>'
       + '</div>'
       + (function(){ const w = perWord(it);
-          return '<div class="per ' + w.cls + '">' + w.txt + '<small>' + w.sub + '</small></div>'; })()
+          /* 2026-12-21 つとむーんTさんより「取り下げるまで出しますのところに編集ボタンを付けて変更できるように」 */
+          if(perEditIdx === i){
+            return '<div class="per edit">' + w.txt
+              + '<input type="date" id="perIn' + i + '" value="' + (it.until || '') + '" oninput="perEditPaint(' + i + ')" onchange="perEditPaint(' + i + ')">'
+              + '<div class="perw" id="perW' + i + '"></div>'
+              + '<button class="ok" onclick="perEditSave(' + i + ', false)">この期間にする</button>'
+              + '<button class="sub" onclick="perEditSave(' + i + ', true)">取り下げるまで（期限なし）にする</button>'
+              + '<button class="sub" onclick="perEditOpen(-1)">やめる</button></div>';
+          }
+          return '<div class="per ' + w.cls + '"><div class="perh"><span>' + w.txt + '</span>'
+            + '<button class="peredit" onclick="perEditOpen(' + i + ')">✏️ 変える</button></div><small>' + w.sub + '</small></div>'; })()
 
       + '<div class="dl">出しているダイヤ（押して足す・外す）</div>'
       + '<div class="chips">' + APPS.map(function(a){
@@ -683,6 +702,32 @@ function renderNews(){
       + '</div>';
   }).join('');
   pvBannerReset();
+}
+/* 出している画像の期間を変える（2026-12-21） */
+let perEditIdx = -1;
+function perEditOpen(i){ perEditIdx = i; renderNews(); if(i >= 0) perEditPaint(i); }
+function perEditPaint(i){
+  const v = (document.getElementById('perIn' + i) || {}).value || '';
+  const t = document.getElementById('perW' + i); if(!t) return;
+  if(!v) t.textContent = '日付を選んでください（今は ' + perWord(NEWS_DATA.items[i]).txt.replace('📅 ','') + '）';
+  else if(daysLeft(v) < 1) t.textContent = 'その日はもう過ぎています。今日より後の日を選んでください';
+  else t.textContent = '→ ' + jpMD(v) + 'まで出します（' + (daysLeft(v) === 1 ? '今日だけ' : '今日から' + daysLeft(v) + '日間') + '）';
+}
+async function perEditSave(i, forever){
+  const it = NEWS_DATA && NEWS_DATA.items[i]; if(!it) return;
+  const v = forever ? '' : ((document.getElementById('perIn' + i) || {}).value || '');
+  if(!forever && !v){ alert('日付を選んでください'); return; }
+  if(v && daysLeft(v) < 1){ alert('その日はもう過ぎています。今日より後の日を選んでください'); return; }
+  if((it.until || '') === v){ perEditOpen(-1); return; }
+  const word = v ? jpMD(v) + 'まで（' + (daysLeft(v) === 1 ? '今日だけ' : '今日から' + daysLeft(v) + '日間') + '）' : '取り下げるまで（期限なし）';
+  if(!confirm('画像' + (i+1) + 'を出す期間を\n' + word + '\nにしますか？')) return;
+  const back = JSON.stringify(it);
+  if(v) it.until = v; else delete it.until;
+  newsSay('保存しています…');
+  if(await saveNews('お知らせバナーの期限を変更')){
+    perEditIdx = -1; renderNews();
+    newsSay('✅ 画像' + (i+1) + 'は ' + word + ' 出します');
+  }else{ NEWS_DATA.items[i] = JSON.parse(back); renderNews(); }
 }
 /* 出している画像のダイヤを1つ足す・外す（確かめてから保存） */
 async function newsToggleDia(i, code){
